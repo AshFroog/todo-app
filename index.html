@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>To-do app</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  width: 400px;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 0;
+  color: #222;
+}
+
+input {
+  width: 70%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  outline: none;
+}
+
+button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+ul {
+  padding: 0;
+  margin-top: 20px;
+}
+
+li {
+  list-style: none;
+  background: #f8fafc;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.input-group input {
+  flex: 1;
+}
+
+.input-group button {
+  width: 50px;
+  font-size: 18px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Mijn taken</h1>
+
+  <div class="input-group">
+  <input id="taskInput" placeholder="Nieuwe taak" onkeydown="checkEnter(event)">
+  <button onclick="addTask()">+</button>
+</div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+function addTask() {
+  let input = document.getElementById("taskInput");
+
+  if (input.value === "") return;
+
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  tasks.push(input.value);
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+
+  renderTasks();
+  input.value = "";
+}
+
+function renderTasks() {
+  let list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  tasks.forEach((task, index) => {
+    let li = document.createElement("li");
+
+let taskText = document.createElement("span");
+taskText.textContent = task;
+taskText.onclick = function() {
+  taskText.classList.toggle("done");
+};
+
+li.appendChild(taskText);
+
+    let deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "✕";
+deleteBtn.style.background = "transparent";
+deleteBtn.style.color = "red";
+deleteBtn.style.fontSize = "16px";
+    deleteBtn.onclick = function() {
+      tasks.splice(index, 1);
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      renderTasks();
+    };
+
+    li.appendChild(deleteBtn);
+    list.appendChild(li);
+  });
+}
+
+function checkEnter(event) {
+  if (event.key === "Enter") {
+    addTask();
+  }
+}
+
+window.onload = renderTasks;
+</script>
+
+</body>
+</html>
